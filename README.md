@@ -6,7 +6,7 @@ colorTo: blue
 sdk: docker
 pinned: false
 license: mit
-short_description: OpenEnv email triage benchmark with classify/reply/archive tasks
+short_description: OpenEnv email triage benchmark with inbox actions
 tags:
   - openenv
   - docker
