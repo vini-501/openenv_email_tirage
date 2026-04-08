@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="email-triage-env",
+    name="env",
     version="1.0.0",
     description="Real-world email classification and prioritization environment for AI agents",
     author="OpenEnv Developer",
