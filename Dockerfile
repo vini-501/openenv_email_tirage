@@ -31,4 +31,4 @@ RUN python -c "from env.environment import EmailEnv; print('Environment OK')"
 HEALTHCHECK CMD python -c "from env.environment import EmailEnv; print('Environment OK')" || exit 1
 
 # HF Spaces startup command
-CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]
+CMD ["python", "-m", "server.app", "--port", "7860"]

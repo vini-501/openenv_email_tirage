@@ -7,6 +7,8 @@ Tests all components and OpenEnv compliance.
 import subprocess
 import sys
 import traceback
+from pathlib import Path
+import re
 
 from env.environment import EmailEnv
 from env.models import Action, Email, Observation, Reward
@@ -246,6 +248,63 @@ def test_openenv_cli():
     print("OpenEnv CLI validation: OK")
 
 
+def test_server_health_and_reset():
+    print("Testing server health/reset endpoints...")
+
+    from fastapi.testclient import TestClient
+    from server.app import app
+
+    client = TestClient(app)
+
+    health = client.get("/health")
+    assert health.status_code == 200, f"Health failed: {health.text}"
+
+    reset = client.post("/reset", json={})
+    assert reset.status_code == 200, f"Reset failed: {reset.text}"
+
+    payload = reset.json()
+    assert "observation" in payload
+    assert "reward" in payload
+    assert "done" in payload
+    assert payload["done"] is False
+    print("Server health/reset: OK")
+
+
+def test_submission_requirements():
+    print("Testing submission requirements...")
+
+    assert Path("inference.py").exists(), "Missing root inference.py"
+
+    env_template = Path(".env.example").read_text(encoding="utf-8")
+    for variable in ["API_BASE_URL", "MODEL_NAME", "HF_TOKEN"]:
+        assert variable in env_template, f"Missing {variable} in .env.example"
+
+    result = subprocess.run(
+        [sys.executable, "inference.py"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, f"inference.py failed: {result.stderr.strip()}"
+
+    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    assert lines, "inference.py produced no stdout"
+
+    start_pattern = re.compile(r"^\[START\] task=\w+ env=[\w\-]+ model=.+$")
+    step_pattern = re.compile(
+        r"^\[STEP\] step=\d+ action=.+ reward=\d+\.\d{2} done=(true|false) error=.*$"
+    )
+    end_pattern = re.compile(
+        r"^\[END\] success=(true|false) steps=\d+ score=\d+\.\d{2} rewards=.*$"
+    )
+
+    assert any(start_pattern.match(line) for line in lines), "Missing [START] log lines"
+    assert any(step_pattern.match(line) for line in lines), "Missing [STEP] log lines"
+    assert any(end_pattern.match(line) for line in lines), "Missing [END] log lines"
+    print("Submission requirements: OK")
+
+
 def main():
     print("=" * 50)
     print("Email Triage Environment Validation")
@@ -260,6 +319,8 @@ def main():
         test_baseline,
         test_openenv_config,
         test_openenv_cli,
+        test_server_health_and_reset,
+        test_submission_requirements,
     ]
 
     passed = 0

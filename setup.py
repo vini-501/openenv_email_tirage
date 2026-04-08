@@ -8,7 +8,7 @@ setup(
     packages=find_packages(include=["env", "env.*", "server"]),
     python_requires=">=3.8",
     install_requires=[
-        "openenv>=0.1.13",
+        "openenv-core[core]>=0.2.1",
         "pydantic>=2.0.0",
         "pyyaml>=6.0",
         "numpy>=1.21.0",

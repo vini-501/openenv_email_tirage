@@ -112,10 +112,11 @@ This gives agents dense feedback while still penalizing undesirable behavior.
 
 ## Baseline inference
 
-`baseline.py` is the reference benchmark agent.
+`inference.py` is the submission-ready benchmark agent. `baseline.py` remains as a simpler local reference.
 
-- uses the OpenAI Python client when `OPENAI_API_KEY` is present
-- defaults to a deterministic rule-based policy otherwise
+- uses the OpenAI Python client with `API_BASE_URL`, `MODEL_NAME`, and `HF_TOKEN`
+- emits strict `[START]`, `[STEP]`, and `[END]` stdout logs for evaluation
+- falls back to deterministic heuristics locally when `HF_TOKEN` is not set
 - exercises `classify`, `reply`, and `archive` when the task requires them
 
 Current deterministic baseline scores:
@@ -135,12 +136,12 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-Optional environment variables:
+Required submission environment variables:
 
 ```bash
-OPENAI_API_KEY=...
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_TEMPERATURE=0.0
+API_BASE_URL=https://router.huggingface.co/v1
+MODEL_NAME=openai/gpt-oss-20b
+HF_TOKEN=hf_your_token_here
 ```
 
 Run validation:
@@ -150,7 +151,13 @@ python validate.py
 openenv validate
 ```
 
-Run the baseline:
+Run the submission inference script:
+
+```bash
+python inference.py
+```
+
+Run the local reference baseline:
 
 ```bash
 python baseline.py
@@ -174,8 +181,8 @@ docker run --rm -p 7860:7860 email-triage-openenv
 The repo is configured for a Docker-based Hugging Face Space:
 
 - `README.md` front matter sets `sdk: docker`
-- `Dockerfile` starts Streamlit on port `7860`
-- add `OPENAI_API_KEY` in the Space secrets if you want API-backed runs
+- `Dockerfile` starts the OpenEnv HTTP server on port `7860`
+- add `API_BASE_URL`, `MODEL_NAME`, and `HF_TOKEN` in the Space secrets for API-backed inference
 - keep the Space tagged with `openenv`
 
 ## Project structure
@@ -185,6 +192,7 @@ The repo is configured for a Docker-based Hugging Face Space:
 - `env/tasks/`: deterministic task fixtures
 - `env/graders/`: deterministic task graders
 - `openenv.yaml`: environment metadata and spaces
+- `inference.py`: submission inference script with structured logs
 - `baseline.py`: reproducible benchmark agent
 - `validate.py`: local validation plus `openenv validate`
 - `Dockerfile`: deployment container

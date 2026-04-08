@@ -1,4 +1,4 @@
-from typing import Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -24,6 +24,9 @@ class Observation(BaseModel):
     difficulty: str
     task_goal: str
     allowed_labels: List[str]
+    done: bool = False
+    reward: Optional[float] = None
+    metadata: Dict[str, Any] = Field(default_factory=dict)
 
 
 class Action(BaseModel):

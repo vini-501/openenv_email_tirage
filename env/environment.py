@@ -38,7 +38,7 @@ class EmailEnv:
         self.actions = []
         self.penalties = []
 
-        return self._build_observation()
+        return self._build_observation(done=False, reward=None)
 
     def step(self, action: Action):
         info = {"valid_action": True, "penalty": 0.0}
@@ -61,7 +61,14 @@ class EmailEnv:
         info["missing_requirements"] = self._missing_requirements()
 
         return (
-            self._build_observation(),
+            self._build_observation(
+                done=done,
+                reward=reward_score,
+                metadata={
+                    "feedback": self._get_feedback(reward_breakdown),
+                    "info": info,
+                },
+            ),
             Reward(
                 score=reward_score,
                 feedback=self._get_feedback(reward_breakdown),
@@ -70,6 +77,18 @@ class EmailEnv:
             done,
             info,
         )
+
+    async def reset_async(self) -> Observation:
+        return self.reset()
+
+    async def step_async(self, action: Action):
+        return self.step(action)
+
+    async def state_async(self):
+        return self.state()
+
+    def close(self) -> None:
+        return None
 
     def state(self):
         return {
@@ -146,7 +165,7 @@ class EmailEnv:
             return get_medium_emails()
         return get_hard_emails()
 
-    def _build_observation(self) -> Observation:
+    def _build_observation(self, done: bool = False, reward: float | None = None, metadata=None) -> Observation:
         return Observation(
             emails=self.emails,
             history=list(self.history),
@@ -154,6 +173,9 @@ class EmailEnv:
             difficulty=self.difficulty,
             task_goal=self.task_spec["objective"],
             allowed_labels=list(self.task_spec["allowed_labels"]),
+            done=done,
+            reward=reward,
+            metadata=metadata or {},
         )
 
     def _compute_classification_reward(self, ground_truth):
