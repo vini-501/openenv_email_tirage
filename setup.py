@@ -26,4 +26,8 @@ setup(
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
     ],
+    include_package_data=True,
+    package_data={
+        '': ['env/', 'baseline*.py', 'test*.py', 'validate.py', 'openenv.yaml', 'requirements.txt', 'README.md', '.env.example']
+    }
 )
