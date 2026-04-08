@@ -1,13 +1,22 @@
 name: email-triage-env
 description: Real-world email classification and prioritization environment for AI agents
 version: 1.0.0
-
 entrypoint: env.environment:EmailEnv
+primary_metric: reward.score
 
 tasks:
-  - easy
-  - medium
-  - hard
+  - id: easy
+    difficulty: easy
+    objective: Classify each inbound message as important or spam.
+    success_threshold: 0.8
+  - id: medium
+    difficulty: medium
+    objective: Classify every message, reply to the urgent account issue, and archive promotional or spam mail.
+    success_threshold: 0.75
+  - id: hard
+    difficulty: hard
+    objective: Handle executive inbox triage across investor and security threads, including replies and spam removal.
+    success_threshold: 0.8
 
 metadata:
   type: classification
@@ -16,49 +25,56 @@ metadata:
   real_world: true
   min_agents: 1
   max_agents: 1
-  
+  tags: ["openenv", "email-triage", "customer-support", "incident-response"]
+
 observation_space:
   emails:
     type: list
-    description: "List of Email objects with full metadata"
+    description: List of Email objects with message metadata and labels hidden from the agent.
   history:
     type: list
-    description: "Action history for the current episode"
+    description: Action history for the current episode.
   current_step:
     type: integer
-    description: "Current step number in the episode"
+    description: Current step number in the episode.
   difficulty:
     type: string
-    description: "Current difficulty level"
+    description: Current difficulty level.
+  task_goal:
+    type: string
+    description: Natural-language description of the current task objective.
+  allowed_labels:
+    type: list
+    description: Valid classification labels for the active task.
 
 action_space:
   action_type:
     type: categorical
     values: ["classify", "reply", "archive"]
-    description: "Type of action to perform"
+    description: Type of action to perform.
   email_id:
     type: string
-    description: "ID of the email to act upon"
+    description: Identifier of the email to act on.
   content:
     type: string
     optional: true
-    description: "Content for classification or reply"
+    description: Classification label or reply text, depending on the action type.
 
 reward_space:
   score:
     type: float
     min: 0.0
     max: 1.0
-    description: "Overall performance score"
+    description: Normalized overall score for the current trajectory.
   feedback:
     type: string
-    description: "Human-readable feedback on performance"
+    description: Human-readable performance summary.
   breakdown:
     type: dict
-    optional: true
-    description: "Detailed reward breakdown by component"
-  success_threshold: 0.8
+    description: Component-level scores for the task grader, progress, completion, and penalties.
 
 dependencies:
   - pydantic>=2.0.0
   - pyyaml>=6.0
+  - openai>=1.0.0
+  - streamlit>=1.28.0

@@ -6,8 +6,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 
 # Copy packaging files and package source first for better layer caching
-COPY requirements.txt setup.py README.md ./
+COPY requirements.txt setup.py pyproject.toml README.md ./
 COPY env ./env
+COPY server ./server
 
 # Install Python dependencies and the local package
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel

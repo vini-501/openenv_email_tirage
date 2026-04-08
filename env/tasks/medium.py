@@ -35,10 +35,10 @@ def get_medium_emails():
         {
             "id": "4",
             "subject": "Re: URGENT: Client Account Suspension Notice",
-            "sender": "user@company.com",
-            "recipient": "support@serviceprovider.com",
+            "sender": "account-manager@serviceprovider.com",
+            "recipient": "user@company.com",
             "timestamp": "2024-01-15T08:45:00",
-            "body": "Hi Support Team, I just received the suspension notice for account #12345. I can confirm that all recent activity was legitimate business operations. Could you please review this urgently as we need access to our services today? Thank you for your immediate attention.",
+            "body": "Hello, we're escalating your suspended account ticket internally. To restore service today, please confirm that the recent activity was expected and whether you want us to review the account immediately. Once we receive that update, we can continue the restoration process. Account Management",
             "true_label": "urgent",
             "urgency": "high",
             "thread_id": "thread_001"

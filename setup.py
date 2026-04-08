@@ -1,13 +1,14 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="env",
+    name="email-triage-openenv",
     version="1.0.0",
     description="Real-world email classification and prioritization environment for AI agents",
     author="OpenEnv Developer",
-    packages=find_packages(include=["env", "env.*"]),
+    packages=find_packages(include=["env", "env.*", "server"]),
     python_requires=">=3.8",
     install_requires=[
+        "openenv>=0.2.0",
         "pydantic>=2.0.0",
         "pyyaml>=6.0",
         "numpy>=1.21.0",

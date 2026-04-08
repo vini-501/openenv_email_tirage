@@ -1,12 +1,10 @@
-def grade_medium(predictions, replies, ground_truth):
-    score = 0
+"""Deterministic grader for the medium task."""
 
-    for pid, label in predictions.items():
-        if ground_truth.get(pid) == label:
-            score += 0.5
+from env.graders.common import archive_accuracy, classification_accuracy, keyword_reply_score
 
-    for pid, reply in replies.items():
-        if reply and len(reply) > 5:
-            score += 0.5
 
-    return score / (len(ground_truth))
+def grade_medium(predictions, replies, archived_ids, ground_truth, reply_targets, archive_targets):
+    classification = classification_accuracy(predictions, ground_truth)
+    replies_score = keyword_reply_score(replies, reply_targets)
+    archive_score = archive_accuracy(archived_ids, archive_targets, len(ground_truth))
+    return 0.60 * classification + 0.25 * replies_score + 0.15 * archive_score

@@ -1,6 +1,7 @@
-from pydantic import BaseModel
-from typing import List, Optional, Literal, Dict, Any
-from datetime import datetime
+from typing import Dict, List, Literal, Optional
+
+from pydantic import BaseModel, Field
+
 
 class Email(BaseModel):
     id: str
@@ -10,23 +11,28 @@ class Email(BaseModel):
     recipient: str
     timestamp: str
     category: Optional[str] = None
-    true_label: Optional[str] = None
-    urgency: Optional[str] = None  # low, medium, high
+    true_label: str
+    urgency: Optional[Literal["low", "medium", "high"]] = None
     thread_id: Optional[str] = None
-    attachments: List[str] = []
+    attachments: List[str] = Field(default_factory=list)
+
 
 class Observation(BaseModel):
     emails: List[Email]
     history: List[str]
     current_step: int
     difficulty: str
+    task_goal: str
+    allowed_labels: List[str]
+
 
 class Action(BaseModel):
     action_type: Literal["classify", "reply", "archive"]
     email_id: str
     content: Optional[str] = None
 
+
 class Reward(BaseModel):
-    score: float
+    score: float = Field(ge=0.0, le=1.0)
     feedback: str
-    breakdown: Optional[Dict[str, float]] = None
+    breakdown: Dict[str, float] = Field(default_factory=dict)
