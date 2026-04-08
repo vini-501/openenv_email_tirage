@@ -1,9 +1,19 @@
 import streamlit as st
 import os
+import sys
 import pandas as pd
-from env.environment import EmailEnv
-from env.models import Action
-from baseline import OpenAIBaseline
+
+# Add current directory to Python path for Docker
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+try:
+    from env.environment import EmailEnv
+    from env.models import Action
+    from baseline import OpenAIBaseline
+except ImportError as e:
+    st.error(f"Import Error: {e}")
+    st.error("Please ensure all modules are properly installed")
+    st.stop()
 
 st.set_page_config(
     page_title="Email Triage Environment",
@@ -231,6 +241,17 @@ with col2:
     st.metric(f"{difficulty.title()} Baseline", baseline_scores[difficulty])
     
     st.write("*Baseline uses rule-based classification with optional OpenAI enhancement*")
+    
+    st.write("**Improving Performance**")
+    tips = [
+        "1. **Better Context Understanding**: Analyze email threads and sender relationships",
+        "2. **Advanced Classification**: Use ML models trained on business email data",
+        "3. **Strategic Prioritization**: Handle urgent emails first for efficiency bonus",
+        "4. **Response Generation**: Generate appropriate responses for hard tasks"
+    ]
+    
+    for tip in tips:
+        st.write(tip)
 
 # Footer
 st.markdown("---")
