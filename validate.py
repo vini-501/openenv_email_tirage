@@ -259,6 +259,9 @@ def test_server_health_and_reset():
     health = client.get("/health")
     assert health.status_code == 200, f"Health failed: {health.text}"
 
+    empty_reset = client.post("/reset")
+    assert empty_reset.status_code == 200, f"Empty-body reset failed: {empty_reset.text}"
+
     reset = client.post("/reset", json={})
     assert reset.status_code == 200, f"Reset failed: {reset.text}"
 

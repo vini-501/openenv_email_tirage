@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -123,7 +123,7 @@ async def schema():
 
 
 @app.post("/reset", response_model=ResetResponse)
-async def reset(request: ResetRequest):
+async def reset(request: ResetRequest = Body(default_factory=ResetRequest)):
     global _CURRENT_ENV, _CURRENT_EPISODE_ID
 
     difficulty = request.difficulty or "easy"
