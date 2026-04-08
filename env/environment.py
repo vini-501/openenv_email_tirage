@@ -3,7 +3,7 @@ from __future__ import annotations
 from env.graders.grader_easy import grade_easy
 from env.graders.grader_hard import grade_hard
 from env.graders.grader_medium import grade_medium
-from env.models import Action, Email, Observation, Reward
+from env.models import Action, Email, EmailView, Observation, Reward, StateSnapshot
 from env.task_config import TASK_SPECS
 from env.tasks.easy import get_easy_emails
 from env.tasks.hard import get_hard_emails
@@ -91,20 +91,20 @@ class EmailEnv:
         return None
 
     def state(self):
-        return {
-            "emails": [email.model_dump() for email in self.emails],
-            "history": list(self.history),
-            "predictions": dict(self.predictions),
-            "replies": dict(self.replies),
-            "archived_ids": sorted(self.archived_ids),
-            "current_step": len(self.actions),
-            "difficulty": self.difficulty,
-            "max_steps": self.max_steps,
-            "task_goal": self.task_spec["objective"],
-            "allowed_labels": list(self.task_spec["allowed_labels"]),
-            "missing_requirements": self._missing_requirements(),
-            "penalties": list(self.penalties),
-        }
+        return StateSnapshot(
+            emails=self._public_emails(),
+            history=list(self.history),
+            predictions=dict(self.predictions),
+            replies=dict(self.replies),
+            archived_ids=sorted(self.archived_ids),
+            current_step=len(self.actions),
+            difficulty=self.difficulty,
+            max_steps=self.max_steps,
+            task_goal=self.task_spec["objective"],
+            allowed_labels=list(self.task_spec["allowed_labels"]),
+            missing_requirements=self._missing_requirements(),
+            penalties=list(self.penalties),
+        ).model_dump()
 
     def compute_reward(self):
         ground_truth = {email.id: email.true_label for email in self.emails}
@@ -167,7 +167,7 @@ class EmailEnv:
 
     def _build_observation(self, done: bool = False, reward: float | None = None, metadata=None) -> Observation:
         return Observation(
-            emails=self.emails,
+            emails=self._public_emails(),
             history=list(self.history),
             current_step=len(self.actions),
             difficulty=self.difficulty,
@@ -177,6 +177,23 @@ class EmailEnv:
             reward=reward,
             metadata=metadata or {},
         )
+
+    def _public_emails(self) -> list[EmailView]:
+        return [
+            EmailView(
+                id=email.id,
+                subject=email.subject,
+                body=email.body,
+                sender=email.sender,
+                recipient=email.recipient,
+                timestamp=email.timestamp,
+                category=email.category,
+                urgency=email.urgency,
+                thread_id=email.thread_id,
+                attachments=list(email.attachments),
+            )
+            for email in self.emails
+        ]
 
     def _compute_classification_reward(self, ground_truth):
         if not ground_truth:

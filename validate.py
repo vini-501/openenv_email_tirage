@@ -90,7 +90,7 @@ def test_difficulties():
         env = EmailEnv(difficulty)
         obs = env.reset()
         assert len(obs.emails) == expected_counts[difficulty], f"Wrong email count for {difficulty}"
-        for email in obs.emails:
+        for email in env.emails:
             assert email.id
             assert email.subject
             assert email.body
@@ -109,7 +109,7 @@ def test_reward_system():
     obs = env.reset()
     final_reward = None
 
-    for email in obs.emails:
+    for email in env.emails:
         obs, reward, done, _ = env.step(
             Action(action_type="classify", email_id=email.id, content=email.true_label)
         )
@@ -267,6 +267,22 @@ def test_server_health_and_reset():
     assert "reward" in payload
     assert "done" in payload
     assert payload["done"] is False
+    assert all("true_label" not in email for email in payload["observation"]["emails"])
+
+    step = client.post(
+        "/step",
+        json={
+            "action": {
+                "action_type": "classify",
+                "email_id": payload["observation"]["emails"][0]["id"],
+                "content": payload["observation"]["allowed_labels"][0],
+            }
+        },
+    )
+    assert step.status_code == 200, f"Step failed: {step.text}"
+
+    state = client.get("/state")
+    assert state.status_code == 200, f"State failed: {state.text}"
     print("Server health/reset: OK")
 
 
