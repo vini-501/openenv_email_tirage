@@ -27,8 +27,11 @@ MANIFEST
 
 # Virtual environments
 venv/
-env/
 ENV/
+!env/
+!env/**
+env/**/__pycache__/
+env/**/*.py[cod]
 env.bak/
 venv.bak/
 

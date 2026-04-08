@@ -5,15 +5,17 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 
-# Copy and install requirements first
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy packaging files and package source first for better layer caching
+COPY requirements.txt setup.py README.md ./
+COPY env ./env
 
-# Copy all source files
+# Install Python dependencies and the local package
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel
+RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --no-build-isolation .
+
+# Copy the rest of the application
 COPY . .
-
-# Install the package
-RUN pip install -e .
 
 # Set environment variables
 ENV PYTHONPATH=/app
@@ -23,8 +25,9 @@ ENV OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
 # Expose port for HF Spaces
 EXPOSE 7860
 
-# Health check
-HEALTHCHECK CMD python -c "import sys; sys.path.append('.'); from env.environment import EmailEnv; print('Environment OK')" || exit 1
+# Verify imports during build and at runtime
+RUN python -c "from env.environment import EmailEnv; print('Environment OK')"
+HEALTHCHECK CMD python -c "from env.environment import EmailEnv; print('Environment OK')" || exit 1
 
 # HF Spaces startup command
 CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]

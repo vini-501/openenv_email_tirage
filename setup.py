@@ -5,7 +5,7 @@ setup(
     version="1.0.0",
     description="Real-world email classification and prioritization environment for AI agents",
     author="OpenEnv Developer",
-    packages=find_packages(),
+    packages=find_packages(include=["env", "env.*"]),
     python_requires=">=3.8",
     install_requires=[
         "pydantic>=2.0.0",
@@ -27,7 +27,4 @@ setup(
         "Programming Language :: Python :: 3.12",
     ],
     include_package_data=True,
-    package_data={
-        '': ['env/', 'baseline*.py', 'test*.py', 'validate.py', 'openenv.yaml', 'requirements.txt', 'README.md', '.env.example']
-    }
 )
