@@ -5,23 +5,15 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
+# Copy and install requirements first
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy setup.py and env directory first
-COPY setup.py .
-COPY env/ ./env/
-COPY README.md .
+# Copy all source files
+COPY . .
 
-# Install the package first
+# Install the package
 RUN pip install -e .
-
-# Copy the rest of the application
-COPY baseline*.py ./
-COPY test*.py ./
-COPY validate.py ./
-COPY openenv.yaml ./
 
 # Set environment variables
 ENV PYTHONPATH=/app
@@ -32,7 +24,7 @@ ENV OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
 EXPOSE 7860
 
 # Health check
-HEALTHCHECK CMD python -c "from env.environment import EmailEnv; print('Environment OK')" || exit 1
+HEALTHCHECK CMD python -c "import sys; sys.path.append('.'); from env.environment import EmailEnv; print('Environment OK')" || exit 1
 
 # HF Spaces startup command
 CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]
