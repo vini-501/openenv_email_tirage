@@ -9,15 +9,15 @@ RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy setup.py first for package installation
+# Copy setup.py and env directory first
 COPY setup.py .
+COPY env/ ./env/
 COPY README.md .
 
 # Install the package first
 RUN pip install -e .
 
 # Copy the rest of the application
-COPY env/ ./env/
 COPY baseline*.py ./
 COPY test*.py ./
 COPY validate.py ./
