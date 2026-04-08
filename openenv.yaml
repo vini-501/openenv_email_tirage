@@ -1,0 +1,64 @@
+name: email-triage-env
+description: Real-world email classification and prioritization environment for AI agents
+version: 1.0.0
+
+entrypoint: env.environment:EmailEnv
+
+tasks:
+  - easy
+  - medium
+  - hard
+
+metadata:
+  type: classification
+  domain: business_communication
+  complexity: multi_task
+  real_world: true
+  min_agents: 1
+  max_agents: 1
+  
+observation_space:
+  emails:
+    type: list
+    description: "List of Email objects with full metadata"
+  history:
+    type: list
+    description: "Action history for the current episode"
+  current_step:
+    type: integer
+    description: "Current step number in the episode"
+  difficulty:
+    type: string
+    description: "Current difficulty level"
+
+action_space:
+  action_type:
+    type: categorical
+    values: ["classify", "reply", "archive"]
+    description: "Type of action to perform"
+  email_id:
+    type: string
+    description: "ID of the email to act upon"
+  content:
+    type: string
+    optional: true
+    description: "Content for classification or reply"
+
+reward_space:
+  score:
+    type: float
+    min: 0.0
+    max: 1.0
+    description: "Overall performance score"
+  feedback:
+    type: string
+    description: "Human-readable feedback on performance"
+  breakdown:
+    type: dict
+    optional: true
+    description: "Detailed reward breakdown by component"
+  success_threshold: 0.8
+
+dependencies:
+  - pydantic>=2.0.0
+  - pyyaml>=6.0
